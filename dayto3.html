@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>До отгрузки первого танкера</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0b0f1a;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 2rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(ellipse at 30% 20%, rgba(20, 60, 120, 0.25) 0%, transparent 55%),
+                radial-gradient(ellipse at 70% 80%, rgba(10, 40, 80, 0.2) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 50%, rgba(5, 20, 50, 0.3) 0%, transparent 70%);
+            animation: bgShift 20s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        @keyframes bgShift {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-2%, 1%) rotate(1deg); }
+        }
+
+        .wave {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(180deg, transparent 0%, rgba(8, 20, 40, 0.7) 40%, rgba(6, 15, 30, 0.9) 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+        .wave::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: -5%;
+            width: 110%;
+            height: 60px;
+            background: rgba(12, 30, 55, 0.4);
+            border-radius: 50% 50% 0 0;
+            filter: blur(2px);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            animation: float 4s ease-in-out infinite;
+            filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.5));
+            letter-spacing: 2px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .divider {
+            width: 50px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(180, 200, 230, 0.6), transparent);
+            margin: 0 auto 1.8rem;
+            border-radius: 2px;
+        }
+
+        .title {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            font-weight: 400;
+            color: rgba(180, 200, 230, 0.85);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .target-date-sub {
+            font-size: 0.95rem;
+            color: rgba(160, 185, 220, 0.6);
+            font-weight: 300;
+            letter-spacing: 0.06em;
+            margin-bottom: 1.8rem;
+        }
+
+        .days-block {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .days-number {
+            font-size: clamp(5rem, 15vw, 9rem);
+            font-weight: 700;
+            line-height: 1;
+            color: #c8e0ff;
+            text-shadow: 0 0 40px rgba(100, 160, 220, 0.5), 0 0 80px rgba(80, 140, 200, 0.25);
+            letter-spacing: -2px;
+            transition: all 0.5s ease;
+        }
+
+        .days-label {
+            font-size: 1.4rem;
+            font-weight: 300;
+            color: rgba(180, 200, 230, 0.7);
+            letter-spacing: 0.05em;
+            padding-bottom: 0.5rem;
+        }
+
+        .behind-block {
+            margin-bottom: 1.2rem;
+            font-size: 0.85rem;
+            color: rgba(200, 185, 130, 0.7);
+            font-weight: 300;
+            letter-spacing: 0.04em;
+        }
+
+        .behind-number {
+            font-weight: 600;
+            color: rgba(230, 210, 150, 0.9);
+        }
+
+        .progress-container {
+            width: 100%;
+            max-width: 320px;
+            margin: 1.8rem auto 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #5a9ed4;
+            border-radius: 3px;
+            box-shadow: 0 0 10px rgba(80, 150, 210, 0.6);
+            transition: width 0.6s ease;
+        }
+
+        .today-date {
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: rgba(150, 170, 200, 0.45);
+            letter-spacing: 0.08em;
+            font-weight: 300;
+        }
+
+        .today-date span {
+            color: rgba(180, 200, 230, 0.6);
+            font-weight: 400;
+        }
+
+        @media (max-width: 480px) {
+            .icon { font-size: 2.5rem; }
+            .days-number { font-size: 4.5rem; }
+            .days-label { font-size: 1.1rem; }
+            .container { padding: 0 1rem; }
+            .behind-block { font-size: 0.78rem; }
+            .target-date-sub { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wave"></div>
+
+    <div class="container">
+        <div class="icon">🚢</div>
+        <div class="divider"></div>
+        <div class="title">До отгрузки первого танкера</div>
+        <div class="target-date-sub" id="targetDateText">7 сентября 2026</div>
+
+        <div class="days-block">
+            <span class="days-number" id="daysNumber">--</span>
+            <span class="days-label" id="daysLabel">дней</span>
+        </div>
+
+        <div class="behind-block">
+            <span class="behind-number" id="behindDays">--</span>
+            <span id="behindLabel">дней</span> позади
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+        </div>
+
+        <div class="today-date">
+            Сегодня <span id="todayDateText">--</span>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        var START_DATE = new Date(2024, 0, 22);
+        var TARGET_MONTH = 8;
+        var TARGET_DAY = 7;
+
+        function getTargetDate() {
+            var now = new Date();
+            var year = now.getFullYear();
+            var target = new Date(year, TARGET_MONTH, TARGET_DAY);
+            if (now > target) {
+                target = new Date(year + 1, TARGET_MONTH, TARGET_DAY);
+            }
+            return target;
+        }
+
+        var daysNumberEl = document.getElementById('daysNumber');
+        var daysLabelEl = document.getElementById('daysLabel');
+        var behindDaysEl = document.getElementById('behindDays');
+        var behindLabelEl = document.getElementById('behindLabel');
+        var progressBar = document.getElementById('progressBar');
+        var targetDateTextEl = document.getElementById('targetDateText');
+        var todayDateTextEl = document.getElementById('todayDateText');
+
+        var MONTHS = ['января','февраля','марта','апреля','мая','июня',
+                      'июля','августа','сентября','октября','ноября','декабря'];
+
+        function formatDate(date) {
+            return date.getDate() + ' ' + MONTHS[date.getMonth()] + ' ' + date.getFullYear();
+        }
+
+        function daysWord(n) {
+            var abs = Math.abs(n);
+            var d = abs % 10;
+            var h = abs % 100;
+            if (h >= 11 && h <= 19) return 'дней';
+            if (d === 1) return 'день';
+            if (d >= 2 && d <= 4) return 'дня';
+            return 'дней';
+        }
+
+        function daysBetween(a, b) {
+            var da = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+            var db = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+            return Math.round((da.getTime() - db.getTime()) / 86400000);
+        }
+
+        function calcProgress(target) {
+            var now = new Date();
+            var total = target.getTime() - START_DATE.getTime();
+            var elapsed = now.getTime() - START_DATE.getTime();
+            if (total <= 0) return 0;
+            return Math.min(100, Math.max(0, (elapsed / total) * 100));
+        }
+
+        function update() {
+            var now = new Date();
+            var target = getTargetDate();
+
+            targetDateTextEl.textContent = formatDate(target);
+            todayDateTextEl.textContent = formatDate(now);
+
+            var daysLeft = daysBetween(target, now);
+            daysNumberEl.textContent = daysLeft;
+            daysLabelEl.textContent = daysWord(daysLeft);
+
+            var daysBehind = daysBetween(now, START_DATE);
+            behindDaysEl.textContent = daysBehind;
+            behindLabelEl.textContent = daysWord(daysBehind);
+
+            progressBar.style.width = calcProgress(target) + '%';
+
+            if (daysLeft === 0) {
+                daysNumberEl.style.color = '#ffe484';
+                daysNumberEl.style.textShadow = '0 0 40px rgba(255, 210, 80, 0.7), 0 0 80px rgba(240, 180, 40, 0.4)';
+            }
+        }
+
+        // Немедленный запуск
+        update();
+        // И каждую секунду
+        setInterval(update, 1000);
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') update();
+        });
+    })();
+    </script>
+</body>
+</html>
